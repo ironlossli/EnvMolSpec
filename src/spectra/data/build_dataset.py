@@ -15,15 +15,8 @@ import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
-try:
-    import modify_yaml as _my
-    yaml_load = _my.safe_load
-except Exception:
-    try:
-        import yaml as _yaml
-        yaml_load = _yaml.safe_load
-    except Exception as e:
-        raise RuntimeError("Missing YAML loader. Please install: pip install pyyaml") from e
+import yaml as _yaml
+yaml_load = _yaml.safe_load
 
 # Optional standardization (guarded import)
 try:

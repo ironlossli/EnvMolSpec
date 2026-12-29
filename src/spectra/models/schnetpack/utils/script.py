@@ -2,7 +2,7 @@ from typing import Union, Dict, Sequence
 
 import pytorch_lightning as pl
 import rich
-import modify_yaml
+import yaml
 from omegaconf import DictConfig, OmegaConf
 from pytorch_lightning.utilities import rank_zero_only
 from rich.syntax import Syntax
@@ -17,7 +17,7 @@ def empty(*args, **kwargs):
 
 
 def todict(config: Union[DictConfig, Dict]):
-    config_dict = modify_yaml.safe_load(OmegaConf.to_yaml(config, resolve=True))
+    config_dict = yaml.safe_load(OmegaConf.to_yaml(config, resolve=True))
     return config_dict
 
 

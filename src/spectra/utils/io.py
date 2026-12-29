@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Union, Any, Dict
 
-import modify_yaml
+import yaml
 
 
 def read_yaml(path: Union[str, Path]) -> Dict[str, Any]:
@@ -13,7 +13,7 @@ def read_yaml(path: Union[str, Path]) -> Dict[str, Any]:
     if not p.exists():
         raise FileNotFoundError(f"YAML not found: {p}")
     with p.open("r", encoding="utf-8") as f:
-        data = modify_yaml.safe_load(f)
+        data = yaml.safe_load(f)
     return data or {}
 
 
@@ -24,4 +24,4 @@ def write_yaml(obj: Dict[str, Any], path: Union[str, Path]) -> None:
     p = Path(path).expanduser()
     p.parent.mkdir(parents=True, exist_ok=True)
     with p.open("w", encoding="utf-8") as f:
-        modify_yaml.safe_dump(obj, f, sort_keys=False, allow_unicode=True)
+        yaml.safe_dump(obj, f, sort_keys=False, allow_unicode=True)

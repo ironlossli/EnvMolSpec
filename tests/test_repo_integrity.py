@@ -118,3 +118,17 @@ def test_no_hardcoded_personal_paths():
             text = path.read_text(encoding="utf-8", errors="ignore")
             for token in forbidden:
                 assert token not in text, f"Hardcoded path '{token}' found in {path.relative_to(REPO_ROOT)}"
+
+
+def test_no_nonexistent_modify_yaml_import():
+    for path in (REPO_ROOT / "src").rglob("*.py"):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        assert "import modify_yaml" not in text, f"Broken modify_yaml import in {path.relative_to(REPO_ROOT)}"
+
+
+def test_optional_equiformer_imports_guarded():
+    adapter_src = (REPO_ROOT / "src" / "spectra" / "models" / "ehc" / "backbone_adapter.py").read_text(
+        encoding="utf-8"
+    )
+    assert "GraphAttentionTransformer = None" in adapter_src
+    assert "EquiformerV2_OC20 = None" in adapter_src

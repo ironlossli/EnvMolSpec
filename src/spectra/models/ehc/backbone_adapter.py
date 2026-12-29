@@ -17,8 +17,13 @@ from spectra.models.backbones.egnn_layers import unsorted_segment_mean
 from spectra.models.backbones.nonlocal_performer import PerformerNonLocal
 from spectra.models.backbones.leftnet_backbone import LEFTNetBackbone
 from spectra.models.backbones.leftnet_backbone_v3 import LEFTNetBackboneV3Cond
-from spectra.models.backbones.equiformer.graph_attention_transformer import GraphAttentionTransformer
-from spectra.models.backbones.equiformer.dp_attention_transformer import DotProductAttentionTransformer
+
+try:
+    from spectra.models.backbones.equiformer.graph_attention_transformer import GraphAttentionTransformer
+    from spectra.models.backbones.equiformer.dp_attention_transformer import DotProductAttentionTransformer
+except ImportError:
+    GraphAttentionTransformer = None
+    DotProductAttentionTransformer = None
 
 # Conditioning & Protocol
 from .gbm_conditioning import GBMConditioner, compute_inject_set
@@ -32,10 +37,15 @@ try:
 except ImportError:
     o3 = None
 
-# Equiformer V2 imports
-from spectra.models.backbones.equiformer_v2.equiformer_v2_oc20 import EquiformerV2_OC20
-from spectra.models.backbones.equiformer_v2.so3 import SO3_Embedding
-from spectra.models.backbones.equiformer_v2.edge_rot_mat import init_edge_rot_mat
+# Equiformer V2 imports (optional: requires e3nn & fairchem-core)
+try:
+    from spectra.models.backbones.equiformer_v2.equiformer_v2_oc20 import EquiformerV2_OC20
+    from spectra.models.backbones.equiformer_v2.so3 import SO3_Embedding
+    from spectra.models.backbones.equiformer_v2.edge_rot_mat import init_edge_rot_mat
+except ImportError:
+    EquiformerV2_OC20 = None
+    SO3_Embedding = None
+    init_edge_rot_mat = None
 
 # CGNN Import
 from spectra.models.backbones.cgnn.cgnn import CGNN
@@ -957,6 +967,11 @@ class Equiformer_GBM_Adapter(BaseSolventAdapter):
         )
 
         model_cls = GraphAttentionTransformer if variant == "gat" else DotProductAttentionTransformer
+        if model_cls is None:
+            raise ImportError(
+                "Equiformer V1 requires optional dependency 'e3nn'. "
+                "Install it via `pip install -e \".[equiformer]\"`."
+            )
         self.model = model_cls(
             irreps_in=f"{self.max_atom_type}x0e",
             irreps_node_embedding=irreps_node_embedding,
