@@ -11,7 +11,7 @@ def get_layer_count(content, filename):
 
     # Mapping of backbone specific layer keys
     if 'egnn' in filename:
-        return data.get('layers', 6)
+        return data.get('egnn_layers', data.get('layers', 6))
     elif 'schnet' in filename:
         return data.get('schnet_layers', 6)
     elif 'painn' in filename:
@@ -47,7 +47,7 @@ for filepath in config_files:
         content = re.sub(r'film_layers:\s*\[.*?\]', new_line, content)
     else:
         # If key doesn't exist, append it after deep_film
-        content = re.sub(r'(deep_film:.*)', f'\1\n{new_line}', content)
+        content = re.sub(r'(deep_film:.*)', rf'\1\n{new_line}', content)
         
     with open(filepath, 'w') as f:
         f.write(content)

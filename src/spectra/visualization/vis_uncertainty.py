@@ -8,8 +8,8 @@ from sklearn.metrics import mean_absolute_error, r2_score
 from tqdm import tqdm
 from glob import glob
 
-from predictor.core import SpectraPredictor
 from utils import load_data
+from predictor.core import SpectraPredictor
 
 def run_ensemble_inference(checkpoints, df, device="cuda"):
     """

@@ -2,17 +2,21 @@
 import argparse
 import json
 import logging
+import os
+import sys
 from pathlib import Path
 from typing import Any, Dict
 
 import yaml
 
-from runner import ExperimentRunner, default_run_dir
+# Ensure src/ and engine/ are on sys.path before local/package imports
+ENGINE_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(ENGINE_DIR, "..", ".."))  # .../flu/src
+for _p in (ROOT, ENGINE_DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-import os, sys
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))  # 指向 .../flu/src
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+from runner import ExperimentRunner, default_run_dir, setup_logging
 
 
 def load_yaml(path: str) -> Dict[str, Any]:

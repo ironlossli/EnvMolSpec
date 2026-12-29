@@ -8,7 +8,7 @@ from scipy.spatial.transform import Rotation as R
 from utils import load_predictor
 
 # datamodule must be imported after utils updates sys.path
-from datamodule import GraphBatch, GraphData
+from spectra.engine.datamodule import GraphBatch, GraphData
 
 def rotate_coordinates(pos_numpy, angle_deg, axis='z'):
     """

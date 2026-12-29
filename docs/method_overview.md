@@ -100,7 +100,7 @@ FiLM is applied to scalar channels at specified layers. For vector features, sca
 
 MGIL features enter via the backbone's edge/message functions. SFM modulates intermediate node features via FiLM at configurable layers.
 
-The framework is backbone-agnostic: all supported backbones (EGNN, PaiNN, SchNet, LEFTNet, Equiformer, C-GNN) share a unified `ConditionContext` protocol and adapter interface.
+The framework is backbone-agnostic: all six supported backbones (EGNN, SchNet, PaiNN, LEFTNet, Equiformer V1, and Equiformer V2) share a unified `ConditionContext` protocol and adapter interface.
 
 ## Training
 

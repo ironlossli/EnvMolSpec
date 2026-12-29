@@ -4,9 +4,12 @@
 # Usage: bash scripts/reproduce_tables.sh
 set -euo pipefail
 
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
 PYTHON="${PYTHON:-python}"
-DATA_CFG="configs/data.yaml"
-TRAIN_CFG="configs/train.yaml"
+DATA_CFG="${DATA_CFG:-configs/data.yaml}"
+TRAIN_CFG="${TRAIN_CFG:-configs/train.yaml}"
 SEED="${SEED:-42}"
 
 echo "============================================"
@@ -19,7 +22,7 @@ echo "  Table 2: Incremental Impact of MGIL and SFM"
 echo "  Table 3: EGNN Ablation of Anchors, Moments, and VNode"
 echo "  Table 4: Solvent Conditioning Comparison"
 echo ""
-echo "See docs/reproduce_results.md for per-table commands."
+echo "See docs/reproduce_results.md or tools/run_all_paper_ablations.sh for full multi-seed suites."
 echo ""
 
 # Table 2: MGIL + SFM incremental impact on EGNN and PaiNN
@@ -27,7 +30,7 @@ echo "=== Table 2: MGIL Component Gains ==="
 for target in abs em; do
     for model in ehc_egnn_cross_attn ehc_egnn_baseline ehc_painn; do
         echo ">> $model | $target"
-        $PYTHON src/spectra/engine/train.py \
+        "$PYTHON" src/spectra/engine/train.py \
             --data "$DATA_CFG" \
             --train "$TRAIN_CFG" \
             --model "configs/model/${model}.yaml" \
@@ -41,7 +44,7 @@ echo "=== Table 3: EGNN Component Ablation ==="
 for target in abs em; do
     for model in benchmark_vegnn ablation_v1_no_vector ablation_v2_no_global ablation_v3_no_moments ablation_v4_no_vnode; do
         echo ">> $model | $target"
-        $PYTHON src/spectra/engine/train.py \
+        "$PYTHON" src/spectra/engine/train.py \
             --data "$DATA_CFG" \
             --train "$TRAIN_CFG" \
             --model "configs/model/${model}.yaml" \

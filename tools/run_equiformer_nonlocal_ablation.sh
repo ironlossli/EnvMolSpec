@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 TARGET="${TARGET:-abs}"
@@ -25,7 +25,7 @@ run_one() {
     TARGET="${TARGET}" SEED="${seed}" BATCH_SIZE="${batch_size}" EPOCHS="${EPOCHS}" \
         OUT_DIR="${OUT_DIR}/${name}" MODEL_CFG="${model_cfg}" \
         EXTRA_OVERRIDES="${overrides}" \
-        bash run_train.sh
+        bash scripts/train.sh
 }
 
 for SEED in ${SEEDS//,/ }; do

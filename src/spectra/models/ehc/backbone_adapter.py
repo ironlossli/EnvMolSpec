@@ -480,6 +480,10 @@ class EGNN_GBM_Adapter(BaseSolventAdapter):
             if self.gbm.use_vector_gate and v is not None and inject_here:
                 v = self.gbm.vector_gate_apply(v, z_s_node, node_batch)
 
+        # Global FiLM fallback (consistent with SchNet/PaiNN/LEFTNet/Equiformer adapters)
+        if not self._film_injected_layers:
+            h = self._apply_node_film(h, z_s_node, node_batch)
+
         # 6. Output
         num_graphs = int(node_batch.max().item()) + 1 if node_batch.numel() > 0 else 1
         graph_emb = self.pool_head(unsorted_segment_mean(h, node_batch, num_segments=num_graphs))
@@ -1336,13 +1340,6 @@ class EquiformerV2_GBM_Adapter(BaseSolventAdapter):
 
         num_graphs = int(node_batch.max().item()) + 1 if node_batch.numel() > 0 else 1
         graph_emb = unsorted_segment_mean(H, node_batch, num_segments=num_graphs)
-
-        return BackboneOutput(
-            node_scalar=H, coords=pos, graph_emb=graph_emb,
-            aux={"film_layers": self._film_injected_layers, "attn_weights": attn_weights, 
-                 "z_s_node": z_s_node, "solvent_h": condition.solvent_x}
-        )
-
 
         return BackboneOutput(
             node_scalar=H, coords=pos, graph_emb=graph_emb,

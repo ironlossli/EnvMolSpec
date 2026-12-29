@@ -4,8 +4,8 @@ import os
 import torch
 import warnings
 
-# Add project root to path
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+# Add src directory to path
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src"))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 

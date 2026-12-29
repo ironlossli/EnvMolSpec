@@ -35,7 +35,7 @@ def load_json(path: Path):
     with open(path, "r") as f:
         return json.load(f)
 
-def run_evaluation(run_dir: str, device_name: str = "auto"):
+def run_evaluation(run_dir: str, device_name: str = "auto", checkpoint_path: str = None):
     run_path = Path(run_dir)
     config_dir = run_path / "configs"
     
@@ -83,10 +83,13 @@ def run_evaluation(run_dir: str, device_name: str = "auto"):
     model = build_model_from_config(model_cfg, data_cfg, train_cfg)
     model.to(device)
 
-    ckpt_path = run_path / "best.pt"
-    if not ckpt_path.exists():
-        logger.warning(f"best.pt not found, trying last.pt...")
-        ckpt_path = run_path / "last.pt"
+    if checkpoint_path:
+        ckpt_path = Path(checkpoint_path)
+    else:
+        ckpt_path = run_path / "best.pt"
+        if not ckpt_path.exists():
+            logger.warning("best.pt not found, trying last.pt...")
+            ckpt_path = run_path / "last.pt"
     
     logger.info(f"Loading checkpoint: {ckpt_path}")
     checkpoint = torch.load(ckpt_path, map_location=device)
@@ -160,7 +163,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     # 只需要指定之前运行生成的目录，例如 runs/EGNN_abs_random_20251128_...
     parser.add_argument("--run_dir", type=str, required=True, help="Path to the training run directory")
+    parser.add_argument("--checkpoint", type=str, default=None, help="Optional explicit checkpoint path (.pt)")
     parser.add_argument("--device", type=str, default="auto", help="cpu or cuda")
     args = parser.parse_args()
 
-    run_evaluation(args.run_dir, args.device)
+    run_evaluation(args.run_dir, args.device, args.checkpoint)

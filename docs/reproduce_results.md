@@ -13,6 +13,14 @@ This document describes how to reproduce the main experimental results from the 
 Evaluates MGIL + SFM on six backbones for both Absorption (Abs) and Emission (EM) tasks.
 
 ```bash
+# Automated script for all 6 backbones (Full vs. Off)
+TARGET=abs SEEDS=41,42,43 bash tools/run_main_full_off.sh
+TARGET=em  SEEDS=41,42,43 bash tools/run_main_full_off.sh
+```
+
+Or run individual backbones via `scripts/train.sh`:
+
+```bash
 TARGETS="abs em"
 MODELS="ehc_egnn_cross_attn ehc_schnet ehc_painn ehc_leftnet ehc_equiformer ehc_equiformer_v2"
 
@@ -20,7 +28,7 @@ for target in $TARGETS; do
     for model in $MODELS; do
         MODEL_CFG="configs/model/${model}.yaml" \
         TARGET=$target BATCH_SIZE=64 SEED=42 \
-        bash scripts/train_absorption.sh
+        bash scripts/train.sh
     done
 done
 ```
@@ -34,17 +42,23 @@ The baseline (without MGIL/SFM) results are obtained by training backbones with 
 Ablates MGIL and SFM on EGNN and PaiNN, isolating geometry vs. environment contributions.
 
 ```bash
-# EGNN baseline (no MGIL, no SFM)
-MODEL_CFG=configs/model/ehc_egnn_baseline.yaml TARGET=abs bash scripts/train_absorption.sh
+# EGNN baseline (no MGIL, no SFM cross-attention)
+MODEL_CFG=configs/model/ehc_egnn_baseline.yaml TARGET=abs \
+  EXTRA_OVERRIDES="use_moments=false,use_global=false,use_virtual_node=false,mgil_use_nonlocal=false" \
+  bash scripts/train.sh
 
 # EGNN + MGIL only (SFM disabled via concatenation baseline)
-MODEL_CFG=configs/model/ehc_egnn_baseline.yaml TARGET=abs bash scripts/train_absorption.sh
+MODEL_CFG=configs/model/ehc_egnn_baseline.yaml TARGET=abs \
+  EXTRA_OVERRIDES="use_moments=true,use_global=true,use_virtual_node=true" \
+  bash scripts/train.sh
 
 # EGNN + MGIL + SFM (full model)
-MODEL_CFG=configs/model/ehc_egnn_cross_attn.yaml TARGET=abs bash scripts/train_absorption.sh
+MODEL_CFG=configs/model/ehc_egnn_cross_attn.yaml TARGET=abs \
+  EXTRA_OVERRIDES="use_moments=true,use_global=true,use_virtual_node=true" \
+  bash scripts/train.sh
 
-# Repeat for PaiNN
-MODEL_CFG=configs/model/ehc_painn.yaml TARGET=abs bash scripts/train_absorption.sh
+# Repeat for PaiNN (full vs. off via tools/run_main_full_off.sh)
+MODEL_CFG=configs/model/ehc_painn.yaml TARGET=abs bash scripts/train.sh
 ```
 
 **Metrics reported:** Abs RMSE (nm), mean ± std.
@@ -54,12 +68,17 @@ MODEL_CFG=configs/model/ehc_painn.yaml TARGET=abs bash scripts/train_absorption.
 Ablates individual MGIL components (Anchors, Moments, Virtual Node) under a fixed EGNN backbone.
 
 ```bash
+# Automated component ablation suite
+TARGET=abs SEEDS=41,42,43 bash tools/run_egnn_component_table2.sh
+TARGET=em  SEEDS=41,42,43 bash tools/run_egnn_component_table2.sh
+
+# Or run individual ablation configs directly
 TARGETS="abs em"
 MODELS="benchmark_vegnn ablation_v1_no_vector ablation_v2_no_global ablation_v3_no_moments ablation_v4_no_vnode"
 
 for target in $TARGETS; do
     for model in $MODELS; do
-        MODEL_CFG="configs/model/${model}.yaml" TARGET=$target bash scripts/train_absorption.sh
+        MODEL_CFG="configs/model/${model}.yaml" TARGET=$target bash scripts/train.sh
     done
 done
 ```
@@ -79,11 +98,9 @@ The model configs correspond to:
 Compares tag/concatenation baseline with cross-attention-based SFM on top of fixed MGIL.
 
 ```bash
-# Concatenation baseline
-MODEL_CFG=configs/model/ehc_egnn_baseline.yaml TARGET=abs bash scripts/train_absorption.sh
-
-# Cross-attention SFM
-MODEL_CFG=configs/model/ehc_egnn_cross_attn.yaml TARGET=abs bash scripts/train_absorption.sh
+# Automated conditioning ablation suite (concat / scalar FiLM / cross-attn / full EHC)
+TARGET=abs SEEDS=41,42,43 bash tools/run_conditioning_ablations.sh
+TARGET=em  SEEDS=41,42,43 bash tools/run_conditioning_ablations.sh
 ```
 
 **Metrics reported:** Abs RMSE (nm), EM RMSE (nm), mean ± std.

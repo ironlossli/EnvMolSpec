@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "envmolspec"
+version = "0.1.0"
+description = "EnvMolSpec: Environment-Aware Multiscale Geometric Interaction for Equivariant Molecular Spectral Prediction (IJCAI-ECAI 2026)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Haoran Li" },
+    { name = "Weiran Cui" },
+    { name = "Minghui Li" },
+]
+keywords = [
+    "molecular-spectra",
+    "equivariant-gnn",
+    "fluorescence",
+    "absorption",
+    "emission",
+    "solvent-effects",
+    "solvatochromism",
+    "ijcai-2026",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "pandas>=1.5.0",
+    "pyarrow>=12.0.0",
+    "scipy>=1.10.0",
+    "scikit-learn>=1.3.0",
+    "pyyaml>=6.0",
+    "omegaconf>=2.3.0",
+    "tqdm>=4.65.0",
+    "rich>=13.0.0",
+    "matplotlib>=3.7.0",
+    "dirsync>=2.0.0",
+    "fasteners>=0.18",
+    "ase>=3.22.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ironlossli/EnvMolSpec"
+Repository = "https://github.com/ironlossli/EnvMolSpec"
+Issues = "https://github.com/ironlossli/EnvMolSpec/issues"
+
+[project.optional-dependencies]
+equiformer = [
+    "e3nn>=0.5.0",
+    "fairchem-core>=0.1.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+envmolspec = "predictor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["spectra*", "predictor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

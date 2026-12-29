@@ -8,9 +8,9 @@ from pathlib import Path
 import pandas as pd
 
 # Add src and scripts to python path
-PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.append(os.path.join(PROJECT_ROOT, 'src'))
-sys.path.append(os.path.join(PROJECT_ROOT, 'scripts'))
+PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "scripts"))
 
 # Import predictor
 from predictor.core import SpectraPredictor
@@ -110,10 +110,6 @@ def main():
     # Cleanup temp file
     if os.path.exists(temp_input):
         os.remove(temp_input)
-
-if __name__ == "__main__":
-    main()
-
 
 if __name__ == "__main__":
     main()

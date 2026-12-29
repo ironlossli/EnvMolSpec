@@ -149,8 +149,23 @@ class SpectraPredictor:
         
         model.to(device).eval()
         
-        # 5. 初始化特征提取器
-        cutoff = float(config["model"].get("cutoff", 5.0))
+        # 5. 初始化特征提取器（按 backbone 专属键解析截断半径，与训练保持一致）
+        model_cfg = config.get("model", {})
+        cutoff = None
+        for _k in (
+            "cutoff",
+            "egnn_cutoff",
+            "painn_cutoff",
+            "schnet_cutoff",
+            "eqf_radius",
+            "eq2_cutoff",
+            "leftnet_cutoff",
+        ):
+            if model_cfg.get(_k) is not None:
+                cutoff = float(model_cfg[_k])
+                break
+        if cutoff is None:
+            cutoff = 5.0
         featurizer = CombinedSoluteSolventFeaturizer(cutoff_3d=cutoff)
         
         # 6. 确定目标
@@ -555,3 +570,49 @@ class EnsemblePredictor:
         merged["prediction_max"] = merged[pred_cols].max(axis=1)
         
         return merged
+
+    @torch.no_grad()
+    def predict_from_file(
+        self,
+        input_path: Union[str, Path],
+        output_path: Optional[Union[str, Path]] = None,
+        batch_size: Optional[int] = None,
+        xyz_col: str = "xyz_path",
+        solvent_col: str = "solvent_smiles",
+    ) -> pd.DataFrame:
+        """从 CSV/Parquet 文件读取输入并执行集成批量预测"""
+        input_path = Path(input_path)
+        if not input_path.exists():
+            raise FileNotFoundError(f"输入文件不存在: {input_path}")
+
+        if input_path.suffix == ".csv":
+            df = pd.read_csv(input_path)
+        elif input_path.suffix == ".parquet":
+            df = pd.read_parquet(input_path)
+        else:
+            raise ValueError(f"不支持的文件格式: {input_path.suffix}")
+
+        if xyz_col not in df.columns or solvent_col not in df.columns:
+            raise ValueError(f"输入文件必须包含列: {xyz_col}, {solvent_col}")
+
+        results = self.predict_batch(
+            xyz_paths=df[xyz_col].tolist(),
+            solvent_smiles_list=df[solvent_col].tolist(),
+            batch_size=batch_size,
+        )
+
+        # 保留输入附加列
+        for col in df.columns:
+            if col not in results.columns:
+                results[col] = df[col].values
+
+        if output_path is not None:
+            output_path = Path(output_path)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            if output_path.suffix == ".parquet":
+                results.to_parquet(output_path, index=False)
+            else:
+                results.to_csv(output_path, index=False)
+            logger.info(f"✓ 集成预测结果已保存至: {output_path}")
+
+        return results

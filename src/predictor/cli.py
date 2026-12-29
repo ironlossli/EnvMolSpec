@@ -88,21 +88,21 @@ def cmd_batch(args):
 
 def cmd_ensemble(args):
     """集成预测命令"""
-    predictor = EnsemblePredictor.from_ensemble(
+    predictor = SpectraPredictor.from_ensemble(
         checkpoint_paths=args.checkpoints,
         device=args.device,
         target=args.target,
     )
-    
-    results = predictor.predict_batch(
-        xyz_paths=None,  # 从文件读取
-        solvent_smiles_list=None,
+
+    results = predictor.predict_from_file(
+        input_path=args.input,
+        output_path=args.output,
         batch_size=args.batch_size,
     )
-    
+
+    print(f"\n集成预测完成: 共 {len(results)} 个样本")
     if args.output:
-        results.to_csv(args.output, index=False)
-        print(f"集成预测完成，结果保存至: {args.output}")
+        print(f"  结果已保存: {args.output}")
 
 
 def main():

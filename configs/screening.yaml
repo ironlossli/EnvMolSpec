@@ -9,8 +9,8 @@ selection:
 
 # 2. 预测设置 (Step 2)
 prediction:
-  # 预测模型权重 (请确保路径存在)
-  model_ckpt: "checkpoints/predictor_abs/ehc_egnn_abs_default_20251128_154304/best.pt" 
+  # 预测模型权重 (请替换为实际训练生成的 checkpoint 路径)
+  model_ckpt: "checkpoints/predictor_abs/best.pt"
   
   # 目标属性 (abs 或 em)
   target: "abs"

@@ -32,7 +32,7 @@ def build_ehc_egnn(model_cfg, data_cfg=None, train_cfg=None):
 
     # FiLM config：用于 EHCModel 运行时构建 ConditionContext
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -130,7 +130,7 @@ def build_ehc_schnet(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -199,7 +199,7 @@ def build_ehc_painn(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -281,7 +281,7 @@ def build_ehc_equiformer(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -374,7 +374,7 @@ def build_ehc_equiformer_v2(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -468,7 +468,7 @@ def build_ehc_leftnet(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -554,7 +554,7 @@ def build_ehc_leftnet_v3(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),
@@ -641,7 +641,7 @@ def build_ehc_cgnn(model_cfg, data_cfg=None, train_cfg=None):
     )
 
     film_cfg = FiLMConfig(
-        deep_film=False,
+        deep_film=bool(m.get("deep_film", False)),
         film_every=m.get("film_every", 1),
         film_layers=m.get("film_layers", None),
         film_beta_only=m.get("film_beta_only", False),

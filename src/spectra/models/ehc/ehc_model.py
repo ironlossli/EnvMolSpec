@@ -174,9 +174,9 @@ class EHCModel(nn.Module):
             solvent_h_for_backbone = solvent_h
 
         film = FiLMStrategy(
-            deep=False,
+            deep=self.film_cfg.deep_film,
             every=self.film_cfg.film_every,
-            layers=None,
+            layers=self.film_cfg.film_layers,
             beta_only=self.film_cfg.film_beta_only,
             scale=self.film_cfg.film_scale,
         )
